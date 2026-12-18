@@ -2283,7 +2283,7 @@ bossChase(boss);
 const spawnInterval=currentBossIndex<15?240:220;
 const maxMinions=currentBossIndex<15?3:2;
 const unlimitedMinions=currentBossIndex===0;
-if(boss.name!=="NIGHTMARE INCARNATE" && boss.name!=="DISMAL" && boss.timer>100 && boss.timer%spawnInterval===0 && (unlimitedMinions||minions.length<maxMinions)) spawnMinion(nightmareRush && currentBossIndex>=NIGHTMARE_START_INDEX ? nightmareDroneIndexForBoss(boss.name) : droneTypeIndexForBoss(boss.name,currentBossIndex));
+if(boss.name!=="NIGHTMARE INCARNATE" && boss.name!=="DISMAL" && boss.name!=="THE STORM" && boss.timer>100 && boss.timer%spawnInterval===0 && (unlimitedMinions||minions.length<maxMinions)) spawnMinion(nightmareRush && currentBossIndex>=NIGHTMARE_START_INDEX ? nightmareDroneIndexForBoss(boss.name) : droneTypeIndexForBoss(boss.name,currentBossIndex));
 for(let bi=bullets.length-1;bi>=0;bi--){
 const b=bullets[bi];
 if(Math.hypot(b.x-boss.x,b.y-boss.y)<boss.size/2){
@@ -2452,7 +2452,7 @@ function drawDarkness(){
   ctx.restore();
 }
 function draw(){
-if((mapMode && activeMapLevel && (activeMapLevel.id===26||activeMapLevel.id===27||activeMapLevel.id===28||activeMapLevel.id===29||activeMapLevel.id===30||activeMapLevel.id===31))||(sandboxMode&&sandboxBosses.some(b=>b.name==="CLOUD MASTER"))){
+if((mapMode && activeMapLevel && (activeMapLevel.id===26||activeMapLevel.id===27||activeMapLevel.id===28||activeMapLevel.id===29||activeMapLevel.id===30||activeMapLevel.id===31))||(sandboxMode&&sandboxBosses.some(b=>b.name==="CLOUD MASTER"||b.name==="THE STORM"))){
 ctx.fillStyle="#168bd7";ctx.fillRect(0,0,canvas.width,canvas.height);
 const frame=performance.now()/1000;
 for(let i=0;i<9;i++){
@@ -2460,9 +2460,10 @@ const x=((i*137-frame*(13+i%3)*2)%(canvas.width+220)+canvas.width+220)%(canvas.w
 const y=45+(i*83)%560;const scale=.75+(i%4)*.17;
 ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.fillStyle="rgba(255,255,255,.55)";ctx.beginPath();ctx.ellipse(0,8,48,17,0,0,Math.PI*2);ctx.ellipse(-24,2,25,20,0,0,Math.PI*2);ctx.ellipse(5,-9,29,28,0,0,Math.PI*2);ctx.ellipse(30,3,25,19,0,0,Math.PI*2);ctx.fill();ctx.restore();
 }
-if(mapMode && activeMapLevel && (activeMapLevel.id===27||activeMapLevel.id===31)){
+const sandboxStorm=sandboxMode&&sandboxBosses.some(b=>b.name==="THE STORM");
+if((mapMode && activeMapLevel && (activeMapLevel.id===27||activeMapLevel.id===31))||sandboxStorm){
   ctx.save();
-  if(activeMapLevel.id===31){ctx.fillStyle="rgba(8,12,24,.42)";ctx.fillRect(0,0,canvas.width,canvas.height);}
+  if(sandboxStorm||activeMapLevel.id===31){ctx.fillStyle="rgba(8,12,24,.42)";ctx.fillRect(0,0,canvas.width,canvas.height);}
   const gust=0.5+0.5*Math.sin(frame*2.7);
   const tint=ctx.createLinearGradient(0,0,canvas.width,0);
   tint.addColorStop(0,"rgba(215,245,255,.25)");tint.addColorStop(.45,"rgba(210,240,255,.04)");tint.addColorStop(1,"rgba(160,220,255,.19)");
@@ -3186,6 +3187,7 @@ sandboxOrder.forEach((entry,slot)=>{const option=document.createElement("option"
 const rockOption=document.createElement("option");rockOption.value="ROCK_BEAST";rockOption.textContent="58 - ROCK BEAST";sandboxBossSelect.appendChild(rockOption);
 const emeraldOption=document.createElement("option");emeraldOption.value="EMERALD_KILLER";emeraldOption.textContent="59 - EMERALD KILLER";sandboxBossSelect.appendChild(emeraldOption);
 const cloudOption=document.createElement("option");cloudOption.value="CLOUD_MASTER";cloudOption.textContent="60 - CLOUD MASTER";sandboxBossSelect.appendChild(cloudOption);
+const stormOption=document.createElement("option");stormOption.value="THE_STORM";stormOption.textContent="61 - THE STORM";sandboxBossSelect.appendChild(stormOption);
 sandboxEnemySelect.innerHTML="";
 minionTypes.forEach((m,i)=>{const option=document.createElement("option");option.value=i;option.textContent=(i+1)+" - "+m.name;sandboxEnemySelect.appendChild(option);});
 }
@@ -3467,6 +3469,22 @@ currentBossIndex=0;resetPlayer();gameActive=true;startSandboxMusic();updateUI();
 }
 function spawnSandboxBoss(){
 const selected=sandboxBossSelect.value;
+if(selected==="THE_STORM"){
+ const theStorm={name:"THE STORM",hp:10000,maxHp:10000,color:"#2a303c",barColor:"#9aa8c4",size:170,speed:0.6,x:450,y:200,timer:0,update:function(){
+  const t=this.timer;
+  this.x=450+Math.sin(t*0.008)*190;this.y=205+Math.sin(t*0.013)*28;
+  if(t%100===0){const a=getAngleToPlayer(this);for(let j=-3;j<=3;j++){fireUniqueBullet(this.x,this.y,a+j*0.17,3.4,"#4a5262",18,8,"cloudPuff",{life:240,cloud:true});}}
+  if(t%180===60){const g1=Math.floor(Math.random()*9);let g2=Math.floor(Math.random()*9);if(g2===g1)g2=(g1+4)%9;for(let j=0;j<9;j++){if(j===g1||j===g2)continue;fireUniqueBullet(j*100+50,-20,Math.PI/2,2.8,"#394050",28,10,"cloudBank",{life:320,cloud:true});}}
+  if(t%240===120){const off=Math.random()*Math.PI;for(let j=0;j<16;j++){fireUniqueBullet(this.x,this.y,off+j*Math.PI/8,2.2,"#5a6478",24,10,"stormCloud",{life:340,cloud:true});}}
+  if(t%640===320){
+   const a=getAngleToPlayer(this);
+   fireUniqueBullet(this.x,this.y,a,1.5,"#1c212b",96,25,"stormCloud",{life:460,cloud:true});
+   for(let j=0;j<9;j++){fireUniqueBullet(50+j*100,-10,Math.PI/2,5.4,"#fff27a",7,10,"thunder",{life:170});}
+  }
+  if(t%640===400){for(let j=0;j<9;j++){fireUniqueBullet(100*j,-10,Math.PI/2,5.4,"#fff27a",7,10,"thunder",{life:170});}}
+ }};
+ sandboxBosses.push(theStorm);boss=theStorm;currentBossIndex=-1;startSkyMusic();startWindstormSound();updateUI();return;
+}
 if(selected==="CLOUD_MASTER"){
  const cloudMaster={name:"CLOUD MASTER",hp:2000,maxHp:2000,color:"#bdeeff",size:64,speed:0.8,x:450,y:165,timer:0,update:function(){
   const t=this.timer;this.x=450+Math.sin(t*0.012)*175;this.y=145+Math.sin(t*0.019)*38;
@@ -3505,7 +3523,7 @@ newBoss.y=Math.max(newBoss.size+20,Math.min(canvas.height/2,newBoss.y));
 sandboxBosses.push(newBoss);boss=newBoss;updateUI();
 }
 function spawnSandboxEnemy(){const index=Number(sandboxEnemySelect.value);spawnMinion(index);}
-function clearSandbox(){boss=null;sandboxBosses=[];bullets=[];enemyBullets=[];minions=[];updateUI();}
+function clearSandbox(){stopWindstormSound();boss=null;sandboxBosses=[];bullets=[];enemyBullets=[];minions=[];updateUI();}
 function exitToMainMenu(){
 stopWindstormSound();
 resetTimeControl();
