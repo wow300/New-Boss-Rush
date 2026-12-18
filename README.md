@@ -1,1 +1,1 @@
-The latest update added The Abyss DLC. (unfinished) And added Halloween Event!
+After 3 whole months... You get new boss map levels and a Christmas event!
