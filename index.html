@@ -205,12 +205,35 @@ body.menuOpen.hidePumpkins #halloweenPumpkins{display:none !important;}
 .hwPumpkin{position:absolute;filter:drop-shadow(0 0 8px rgba(255,140,0,.65));animation:hwFloat linear infinite;will-change:transform;}
 .hwPumpkin svg{width:100%;height:100%;display:block;}
 @keyframes hwFloat{0%{transform:translate3d(0,0,0) rotate(-6deg);}50%{transform:translate3d(0,-18px,0) rotate(6deg);}100%{transform:translate3d(0,0,0) rotate(-6deg);}}
+
+#christmasDecor{position:fixed;inset:0;pointer-events:none;z-index:100002;overflow:hidden;display:none;}
+body.menuOpen #christmasDecor{display:block;}
+body.menuOpen.hidePumpkins #christmasDecor{display:none !important;}
+#snowCanvas{position:fixed;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;transform:none;background:transparent;border:none;box-shadow:none;margin:0;cursor:default;box-sizing:border-box;pointer-events:none;z-index:100003;}
+.xmWire{position:absolute;left:0;top:0;width:100%;height:46px;}
+.xmBulb{position:absolute;top:14px;width:12px;height:17px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:xmBlink 1.6s ease-in-out infinite;}
+.xmBulb:before{content:"";position:absolute;left:3px;top:-5px;width:6px;height:6px;background:#2b2b2b;border-radius:1px;}
+@keyframes xmBlink{0%,100%{opacity:1;}50%{opacity:.4;}}
+.xmOrn{position:absolute;transform-origin:50% 0;animation:xmSwing ease-in-out infinite;}
+.xmOrn svg,.xmDeco svg{width:100%;height:100%;display:block;}
+@keyframes xmSwing{0%,100%{transform:rotate(-7deg);}50%{transform:rotate(7deg);}}
+.xmDeco{position:absolute;}
+.xmTwinkle{animation:xmTw 2.4s ease-in-out infinite;}
+@keyframes xmTw{0%,100%{transform:scale(1);}50%{transform:scale(1.12);}}
+body.xmasOn #bossMap .mapTitle{color:#fff;text-shadow:0 0 14px rgba(255,70,70,.75),2px 2px #000;}
+body.xmasOn #bossMap .mapSub{color:#ffd9d9;}
+body.xmasOn .mapWorld2Title{color:#e6f6ff;text-shadow:0 0 16px rgba(120,200,255,.8),2px 2px #000;}
+body.xmasOn .mapWorld2Sub{color:#b9dcf5;}
+body.xmasOn #mapBackButton{background:#5a0f14;border-color:#ff6b6b;color:#fff;}
+body.xmasOn #mapScrollHint{color:#ffe0e0;}
+body.xmasOn #mapTrack::after{background:transparent;}
 </style>
 </head>
 <body class="menuOpen" style="margin:0;">
 <div id="dlcBanner">NIGHTMARES AWAIT DLC ENABLED</div>
 <div id="dlcBanner2">THE ABYSS DLC ENABLED</div>
 <div id="halloweenPumpkins"></div>
+<div id="christmasDecor"></div>
 <div id="mainMenu">
 <h1>BOSS RUSH</h1>
 <p>ULTRA ELITE</p>
@@ -439,30 +462,32 @@ const endlessExtremeMusic=expandTheme([184,49,[0,1,3,5,6,8,10],
  2,5,9,12,14,12,9,5,4,7,11,14,16,14,11,7,6,9,13,16,18,16,13,9,8,11,15,18,20,18,15,11,
  3,7,10,13,17,13,10,7,5,9,12,15,19,15,12,9,7,11,14,17,21,17,14,11,9,13,16,19,23,19,16,13]],9);
 const skyMusic=expandTheme([132,246,[0,2,4,5,7,9,11],[0,4,7,9,7,4,2,5,9,11,9,5,4,7,11,9,7,5,2,4,7,9,11,9,7,4,2,5,7,9,5,2]],4);
-const HALLOWEEN_ACTIVE=(new Date().getMonth()===9);
-const halloweenMenuMusic=expandTheme([92,146.83,[0,1,3,5,6,8,10],[0,1,3,1,0,3,6,5,3,1,0,5,6,8,10,8,6,5,3,1,0,1,3,6,5,3,1,0,6,5,3,1]],6);
-const halloweenMapMusic=expandTheme([96,110,[0,1,3,5,6,8,10],
-[0,3,1,0,6,5,3,1,0,3,5,6,8,6,5,3,
- 1,5,3,1,6,8,6,3,1,0,3,5,6,5,3,1,
- 0,5,3,6,8,6,5,3,1,3,6,8,10,8,6,5,
- 3,1,0,1,5,3,1,0,6,5,3,1,0,1,3,0,
- 0,3,6,8,10,8,6,5,3,1,3,5,6,8,6,3,
- 1,0,3,5,3,1,6,5,3,1,0,3,5,6,5,3,
- 0,6,5,8,6,10,8,6,5,3,1,3,5,3,1,0,
- 3,6,8,10,8,6,5,3,1,3,5,6,8,5,3,0]],5);
-const halloweenEndlessMusic=expandTheme([150,55,[0,1,3,5,6,8,10],[0,3,5,6,3,1,5,8,6,5,3,1,0,5,8,10,8,6,5,3,1,3,6,8,10,8,6,5,3,1,0,6]],6);
-const halloweenEndlessIntenseMusic=expandTheme([168,49,[0,1,3,5,6,8,10],
-[0,3,6,8,10,8,6,3,1,5,8,11,10,8,5,3,0,4,7,10,12,10,7,4,1,5,8,11,10,8,5,1,
- 3,6,8,10,13,10,8,6,5,8,11,13,12,11,8,5,0,3,7,10,12,10,7,3,1,6,8,11,13,11,8,6,
- 0,5,8,10,12,10,8,5,3,6,10,12,15,12,10,6,5,8,12,15,13,12,8,5,0,4,7,11,13,11,7,4,
- 1,3,6,9,11,9,6,3,0,3,6,8,10,8,6,3,1,5,8,10,13,10,8,5,3,6,10,13,15,13,10,6]],6);
-const halloweenEndlessExtremeMusic=expandTheme([178,49,[0,1,3,5,6,8,10],
-[0,3,6,8,10,8,6,3,1,5,8,11,10,8,5,3,0,4,7,10,12,10,7,4,1,5,8,11,10,8,5,1,
- 3,6,8,10,13,10,8,6,5,8,11,13,12,11,8,5,0,3,7,10,12,10,7,3,1,6,8,11,13,11,8,6,
- 0,5,8,10,12,10,8,5,3,6,10,12,15,12,10,6,5,8,12,15,13,12,8,5,0,4,7,11,13,11,7,4,
- 1,3,6,9,11,9,6,3,0,3,6,8,10,8,6,3,1,5,8,10,13,10,8,5,3,6,10,13,15,13,10,6,
- 2,5,9,12,14,12,9,5,4,7,11,14,16,14,11,7,6,9,13,16,18,16,13,9,8,11,15,18,20,18,15,11,
- 3,7,10,13,17,13,10,7,5,9,12,15,19,15,12,9,7,11,14,17,21,17,14,11,9,13,16,19,23,19,16,13]],8);
+const HALLOWEEN_ACTIVE=false; // Halloween event OFF. To re-enable: use (new Date().getMonth()===9) or true
+// ---- CHRISTMAS EVENT (active all of December) ----
+const CHRISTMAS_ACTIVE=(new Date().getMonth()===11)||/[?&]christmas=1/.test(location.search); // all of December (add ?christmas=1 to the URL to preview any time)
+function festiveTheme(t){t.festive=true;return t;}
+const christmasMenuMusic=festiveTheme(expandTheme([108,196,[0,2,4,5,7,9,11],
+[0,2,4,2,5,4,2,0, 1,3,5,3,6,5,3,1, 2,4,6,4,5,4,2,0, 4,2,1,2,0,0,2,0]],0));
+const christmasMapMusic=festiveTheme(expandTheme([116,220,[0,2,4,5,7,9,11],
+[0,4,2,4,5,4,2,0, 2,5,4,6,5,4,2,1, 0,2,4,2,6,4,5,2, 4,2,0,1,2,4,5,4]],4));
+const christmasGameMusic=festiveTheme(expandTheme([132,174.61,[0,2,4,5,7,9,10],
+[0,0,4,4,2,2,5,4, 0,0,6,5,4,2,1,0, 2,2,5,5,4,4,6,5, 4,2,0,2,4,6,4,0]],2));
+function startMainRushMusic(index){
+if(CHRISTMAS_ACTIVE&&!endlessMode&&!mapMode&&!sandboxMode&&!nightmareRush&&!enemyMadness&&!twoPlayerMode) startMusic(christmasGameMusic,"christmas-game");
+else startBossMusic(index);
+}
+// ---- HALLOWEEN MUSIC (all original, built from Web Audio oscillators; spooky layer added in scheduleStep) ----
+function spookyTheme(t){t.spooky=true;return t;}
+const halloweenMenuMusic=spookyTheme(expandTheme([84,130.81,[0,1,4,5,7,8,11],
+[0,2,1,0,4,2,1,0, 5,4,2,1,2,4,5,6, 5,4,2,0,1,2,1,0, 6,5,4,2,1,0,1,2]],3));
+const halloweenMapMusic=spookyTheme(expandTheme([100,98,[0,2,3,6,7,8,11],
+[0,3,2,0,6,5,3,2, 0,2,3,5,6,5,3,2, 4,3,2,0,2,3,4,6, 5,3,2,0,3,2,1,0]],5));
+const halloweenEndlessMusic=spookyTheme(expandTheme([140,82.41,[0,1,3,6,7,8,10],
+[0,0,3,0,1,0,6,5, 4,3,1,0,3,4,5,6, 0,1,3,4,3,1,0,6, 5,4,3,1,0,1,3,1]],6));
+const halloweenEndlessIntenseMusic=spookyTheme(expandTheme([160,73.42,[0,1,3,5,6,8,11],
+[0,3,4,0,5,3,4,6, 6,5,4,3,0,1,3,4, 0,4,5,6,5,4,3,1, 0,3,1,4,3,6,5,4]],6));
+const halloweenEndlessExtremeMusic=spookyTheme(expandTheme([176,69.3,[0,1,3,4,6,7,9],
+[0,1,0,3,0,4,0,6, 6,5,6,4,3,4,1,3, 0,6,0,5,0,4,0,3, 1,3,4,6,5,4,3,1]],8));
 function ensureAudio(){
 if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;audioCtx=new AC();}
 if(audioCtx.state!=="running") audioCtx.resume().catch(()=>{});
@@ -491,6 +516,16 @@ function playHat(when,v=.014){noiseHit(when,v,.045);}
 function playTom(when,v=.028){if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="triangle";o.frequency.setValueAtTime(180,when);o.frequency.exponentialRampToValueAtTime(80,when+.11);g.gain.setValueAtTime(v,when);g.gain.exponentialRampToValueAtTime(.0001,when+.13);o.connect(g);g.connect(musicBus||audioCtx.destination);o.start(when);o.stop(when+.15);}
 function playPluck(freq,when,v=.025){playTone(freq,.16,v,"square",when,.002,.09);playTone(freq*2,.10,v*.28,"triangle",when,.002,.06);}
 function playArp(freq,duration,v,when){playTone(freq,duration,v,"square",when,.003,.025,-5);playTone(freq,duration,v*.35,"sawtooth",when,.003,.025,5);}
+function playBell(freq,when,v=.03){playTone(freq,.7,v,"sine",when,.002,.5);playTone(freq*2.76,.35,v*.3,"sine",when,.002,.25);playTone(freq*5.4,.18,v*.12,"sine",when,.002,.12);}
+function playWail(freq,when,dur,v=.03){
+if(!audioCtx)return;
+const o=audioCtx.createOscillator(),g=audioCtx.createGain(),l=audioCtx.createOscillator(),lg=audioCtx.createGain();
+o.type="sine";o.frequency.setValueAtTime(freq,when);o.frequency.linearRampToValueAtTime(freq*1.5,when+dur*.55);o.frequency.linearRampToValueAtTime(freq*.8,when+dur);
+l.frequency.value=5.5;lg.gain.value=freq*.025;l.connect(lg);lg.connect(o.frequency);
+g.gain.setValueAtTime(.0001,when);g.gain.linearRampToValueAtTime(v,when+dur*.4);g.gain.exponentialRampToValueAtTime(.0001,when+dur);
+o.connect(g);g.connect(musicBus||audioCtx.destination);o.start(when);l.start(when);o.stop(when+dur+.05);l.stop(when+dur+.05);
+}
+function playSleighBell(when,v=.006){[4186,5274,6272].forEach((f,i)=>playTone(f*(1+i*.003),.09,v,"sine",when+i*.004,.001,.06));}
 function playMenuChime(){
 if(!audioCtx){if(!ensureAudio()) return;}
 if(audioCtx.state!=="running"){audioCtx.resume().catch(()=>{});}
@@ -568,7 +603,7 @@ musicBus.gain.exponentialRampToValueAtTime(.55,now+.05);
 musicBus.connect(audioCtx.destination);
 const gen=musicGeneration;
 const [bpm,root,scale,melody]=theme;
-const bossIndex=key.startsWith("boss")?parseInt(key.slice(4),10):-1;
+const bossIndex=/^boss\d+$/.test(key)?parseInt(key.slice(4),10):-1;
 const stepSec=60/bpm/4;
 const register=[0,12,-12,0,24,-24,12,-12,0,24,-12,12,-24,0,24,-12,12,-24,0,24,-12,12,-24,0,12,-12][Math.max(0,bossIndex)%26]||0;
 let nextTime=now+.08;
@@ -599,6 +634,19 @@ if((rhythmMode===1||rhythmMode===4)&&beat%2===1) playHat(when,.012);
 else if(beat%2===0) playHat(when,.014);
 if(beat===(rhythmMode*2+6)%16 || (section%4===3&&beat===15)) playTom(when,.026);
 if(beat===15) playTone(noteFreq(root,scale[(idx+3)%scale.length]+24),d*.9,.024,"square",when,.002,.06);
+if(theme.festive){
+if(beat%2===0) playSleighBell(when,.0065);
+if(beat%4===0) playBell(noteFreq(root,scale[idx%scale.length]+24),when,.028);
+if(beat%8===6) playBell(noteFreq(root,scale[(idx+2)%scale.length]+36),when,.016);
+if(beat===0&&section%2===0){playTone(root,d*16,.022,"triangle",when,.3,.5);playTone(root*1.2599,d*16,.014,"triangle",when,.4,.5);playTone(root*1.4983,d*16,.012,"triangle",when,.5,.5);}
+}
+if(theme.spooky){
+if(beat%4===0) playBell(noteFreq(root,scale[idx%scale.length]+24),when,.03);
+if(beat===10) playBell(noteFreq(root,scale[(idx+3)%scale.length]+36),when,.018);
+if(beat===0&&section%2===0){playTone(root/2,d*16,.03,"sine",when,.4,.5);playTone(root/2*1.4142,d*16,.012,"sine",when,.6,.6,8);}
+if(s%64===48) playWail(noteFreq(root,scale[(idx+2)%scale.length]+24),when,d*14,.028);
+if(s%32===28) noiseHit(when,.02,.5);
+}
 if(bossIndex===0){
 const sniper=[0,3,5,7,10,7,5,3,0,5,7,10,12,10,7,5,3,7,10,12,14,12,10,7,5,3,5,7,10,12,10,7];
 const sn=sniper[(local+(section*3))%sniper.length];
@@ -752,8 +800,8 @@ while(nextTime<audioCtx.currentTime+1.2){scheduleStep(scheduledStep,nextTime);sc
 scheduler();
 musicTimer=setInterval(scheduler,80);
 }
-function startMenuMusic(){startMusic(HALLOWEEN_ACTIVE?halloweenMenuMusic:longMenuMusic,"menu"+(HALLOWEEN_ACTIVE?"-halloween":""));}
-function startBossMapMusic(){startMusic(HALLOWEEN_ACTIVE?halloweenMapMusic:longMenuMusic,"bossmap"+(HALLOWEEN_ACTIVE?"-halloween":""));}
+function startMenuMusic(){if(CHRISTMAS_ACTIVE){startMusic(christmasMenuMusic,"menu-christmas");return;}startMusic(HALLOWEEN_ACTIVE?halloweenMenuMusic:longMenuMusic,"menu"+(HALLOWEEN_ACTIVE?"-halloween":""));}
+function startBossMapMusic(){if(CHRISTMAS_ACTIVE){startMusic(christmasMapMusic,"bossmap-christmas");return;}startMusic(HALLOWEEN_ACTIVE?halloweenMapMusic:longMenuMusic,"bossmap"+(HALLOWEEN_ACTIVE?"-halloween":""));}
 function startSandboxMusic(){startMusic(longSandboxMusic,"sandbox");}
 function startBossMusic(index){startMusic(longBossMusicThemes[index%longBossMusicThemes.length],"boss"+index);}
 function startGrassyMusic(){startMusic(longGrassyMusic,"grassy");}
@@ -991,7 +1039,7 @@ let permanentUpgradeIds=[];
 function loadPermanentUpgrade(){try{const raw=localStorage.getItem(REWARD_SAVE_KEY);if(!raw) return null;const parsed=JSON.parse(raw);if(Array.isArray(parsed)) return parsed;return [raw];}catch(e){return null;}}
 function savePermanentUpgrade(id){try{localStorage.setItem(REWARD_SAVE_KEY,JSON.stringify(permanentUpgradeIds));}catch(e){}}
 const _loadedUpgrades=loadPermanentUpgrade();
-if(_loadedUpgrades){permanentUpgradeIds=Array.from({length:7},(_,i)=>_loadedUpgrades[i]||null);permanentUpgradeId=permanentUpgradeIds.find(Boolean)||null;}
+if(_loadedUpgrades){permanentUpgradeIds=Array.from({length:8},(_,i)=>_loadedUpgrades[i]||null);permanentUpgradeId=permanentUpgradeIds.find(Boolean)||null;}
 function getAngleToPlayer(origin,leadFactor=0){
 const targetX=player.x+(player.vx||0)*leadFactor;
 const targetY=player.y+(player.vy||0)*leadFactor;
@@ -2031,7 +2079,7 @@ else if(nightmareRush){uiBoss.textContent="NM "+(currentBossIndex-NIGHTMARE_STAR
 else if(enemyMadness){uiBoss.textContent="DRONES: "+enemyMadnessDefeated;setBossCounter("/50");}
 else {uiBoss.textContent=currentBossIndex+1;setBossCounter("/40");}
 uiName.textContent=boss.name;
-startBossMusic(currentBossIndex);
+startMainRushMusic(currentBossIndex);
 updateUI();
 }
 function updateUI(){
@@ -2092,7 +2140,7 @@ if(keys["w"]||(!twoPlayerMode&&keys["arrowup"])){player.y-=player.speed;player.v
 if(keys["s"]||(!twoPlayerMode&&keys["arrowdown"])){player.y+=player.speed;player.vy=player.speed;}
 if(keys["a"]||(!twoPlayerMode&&keys["arrowleft"])){player.x-=player.speed;player.vx=-player.speed;}
 if(keys["d"]||(!twoPlayerMode&&keys["arrowright"])){player.x+=player.speed;player.vx=player.speed;}
-if(mapMode && activeMapLevel && activeMapLevel.id===27){player.x-=1.25;player.vx=(player.vx||0)-1.25;}
+if(mapMode && activeMapLevel && (activeMapLevel.id===27||activeMapLevel.id===31)){player.x-=1.25;player.vx=(player.vx||0)-1.25;}
 if(endlessMode && endlessActiveModifiers.some(m=>m.id==="windstorm")){player.x-=1.25;player.vx=(player.vx||0)-1.25;}
 player.x=Math.max(player.size,Math.min(canvas.width-player.size,player.x));
 player.y=Math.max(player.size,Math.min(canvas.height-player.size,player.y));
@@ -2144,7 +2192,7 @@ for(let tick=0;tick<attackTicks;tick++){sb.timer++;activeFiringBoss=sb;sb.update
 bossChase(sb);
 const droneMod=endlessMode?endlessActiveModifiers.find(m=>m.droneRate):null;const spawnInterval=endlessMode?Math.max(120,Math.floor(Math.max(180,Math.floor(360-endlessLevel*1.5))*(droneMod?droneMod.droneRate:1))):240,maxMinions=endlessMode?Math.min(12,2+Math.floor(endlessLevel/8)+(droneMod?droneMod.extraDrones:0)):(activeMapLevel && activeMapLevel.id===21?12:4);
 const minionTypeForBoss=droneTypeIndexForBoss(sb.name,currentBossIndex);
-if(!(activeMapLevel && activeMapLevel.id<=-1) && sb.name!=="GRASS MONSTROSITY" && sb.name!=="ROCK BEAST" && sb.name!=="ROCK BEASTS" && sb.name!=="EMERALD KILLER" && sb.name!=="PULSAR CORE" && sb.name!=="DISMAL" && sb.name!=="DIAMOND MASTERPIECE" && sb.name!=="CLOUD MASTER" && sb.timer>100 && sb.timer%spawnInterval===0 && minions.length<maxMinions) spawnMinion(minionTypeForBoss);
+if(!(activeMapLevel && activeMapLevel.id<=-1) && sb.name!=="GRASS MONSTROSITY" && sb.name!=="ROCK BEAST" && sb.name!=="ROCK BEASTS" && sb.name!=="EMERALD KILLER" && sb.name!=="PULSAR CORE" && sb.name!=="DISMAL" && sb.name!=="DIAMOND MASTERPIECE" && sb.name!=="CLOUD MASTER" && sb.name!=="THE STORM" && sb.timer>100 && sb.timer%spawnInterval===0 && minions.length<maxMinions) spawnMinion(minionTypeForBoss);
 for(let bi=bullets.length-1;bi>=0;bi--){const b=bullets[bi];if(Math.hypot(b.x-sb.x,b.y-sb.y)<sb.size/2){if(sb.shield>0){sb.shield-=b.damage;if(sb.shield<0){sb.hp+=sb.shield;sb.shield=0;}}else sb.hp-=b.damage;if(b.pierce>0)b.pierce--;else bullets.splice(bi,1);if(sb.hp<=0){mapSniperBosses.splice(si,1);break;}}}
 }
 if(endlessMode && mapSniperBosses.length===0 && !waitingForPowerup && !levelCompletePending && endlessPendingUpgrades===0){
@@ -2404,7 +2452,7 @@ function drawDarkness(){
   ctx.restore();
 }
 function draw(){
-if((mapMode && activeMapLevel && (activeMapLevel.id===26||activeMapLevel.id===27||activeMapLevel.id===28||activeMapLevel.id===29))||(sandboxMode&&sandboxBosses.some(b=>b.name==="CLOUD MASTER"))){
+if((mapMode && activeMapLevel && (activeMapLevel.id===26||activeMapLevel.id===27||activeMapLevel.id===28||activeMapLevel.id===29||activeMapLevel.id===30||activeMapLevel.id===31))||(sandboxMode&&sandboxBosses.some(b=>b.name==="CLOUD MASTER"))){
 ctx.fillStyle="#168bd7";ctx.fillRect(0,0,canvas.width,canvas.height);
 const frame=performance.now()/1000;
 for(let i=0;i<9;i++){
@@ -2412,8 +2460,9 @@ const x=((i*137-frame*(13+i%3)*2)%(canvas.width+220)+canvas.width+220)%(canvas.w
 const y=45+(i*83)%560;const scale=.75+(i%4)*.17;
 ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.fillStyle="rgba(255,255,255,.55)";ctx.beginPath();ctx.ellipse(0,8,48,17,0,0,Math.PI*2);ctx.ellipse(-24,2,25,20,0,0,Math.PI*2);ctx.ellipse(5,-9,29,28,0,0,Math.PI*2);ctx.ellipse(30,3,25,19,0,0,Math.PI*2);ctx.fill();ctx.restore();
 }
-if(mapMode && activeMapLevel && activeMapLevel.id===27){
+if(mapMode && activeMapLevel && (activeMapLevel.id===27||activeMapLevel.id===31)){
   ctx.save();
+  if(activeMapLevel.id===31){ctx.fillStyle="rgba(8,12,24,.42)";ctx.fillRect(0,0,canvas.width,canvas.height);}
   const gust=0.5+0.5*Math.sin(frame*2.7);
   const tint=ctx.createLinearGradient(0,0,canvas.width,0);
   tint.addColorStop(0,"rgba(215,245,255,.25)");tint.addColorStop(.45,"rgba(210,240,255,.04)");tint.addColorStop(1,"rgba(160,220,255,.19)");
@@ -2470,7 +2519,7 @@ ctx.fillStyle="#0f0";ctx.shadowBlur=15;ctx.shadowColor="#0f0";
 ctx.fillRect(player.x-player.size/2,player.y-player.size/2,player.size,player.size);
 if(player.shield>0){ctx.strokeStyle="#00ffff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(player.x,player.y,27,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#00ffff";ctx.font="12px Courier New";ctx.fillText("S:"+player.shield,player.x+18,player.y-20);}
 const bossesToDraw=mapMode?mapSniperBosses:(sandboxMode?sandboxBosses:(boss?[boss]:[]));
-for(const db of bossesToDraw){ctx.fillStyle=db.color;ctx.shadowColor=db.color;ctx.shadowBlur=15;ctx.fillRect(db.x-db.size/2,db.y-db.size/2,db.size,db.size);ctx.shadowBlur=0;ctx.fillStyle="#222";ctx.fillRect(db.x-50,db.y-db.size-14,100,7);const totalNow=Math.max(0,(db.hp||0)+(db.shield||0));const totalMax=Math.max(1,(db.maxHp||0)+(db.maxShield||0));ctx.fillStyle=db.color;ctx.fillRect(db.x-50,db.y-db.size-14,Math.max(0,totalNow/totalMax*100),7);if(twoPlayerMode&&db.shield>0){ctx.fillStyle="#00ffff";ctx.font="12px Courier New";ctx.fillText("SHIELD "+Math.ceil(db.shield),db.x-38,db.y-db.size-20);}}
+for(const db of bossesToDraw){ctx.fillStyle=db.color;ctx.shadowColor=db.color;ctx.shadowBlur=15;ctx.fillRect(db.x-db.size/2,db.y-db.size/2,db.size,db.size);ctx.shadowBlur=0;ctx.fillStyle="#222";ctx.fillRect(db.x-50,db.y-db.size-14,100,7);const totalNow=Math.max(0,(db.hp||0)+(db.shield||0));const totalMax=Math.max(1,(db.maxHp||0)+(db.maxShield||0));ctx.fillStyle=db.barColor||db.color;ctx.fillRect(db.x-50,db.y-db.size-14,Math.max(0,totalNow/totalMax*100),7);if(twoPlayerMode&&db.shield>0){ctx.fillStyle="#00ffff";ctx.font="12px Courier New";ctx.fillText("SHIELD "+Math.ceil(db.shield),db.x-38,db.y-db.size-20);}}
 minions.forEach(m=>{
 if(m.kind==="grid" && m.warningTimer>0){const pulse=0.22+0.28*Math.sin(m.warningTimer*.45)**2;ctx.save();ctx.globalAlpha=pulse;ctx.strokeStyle=m.color;ctx.shadowColor=m.color;ctx.shadowBlur=14;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(m.x,0);ctx.lineTo(m.x,canvas.height);ctx.moveTo(0,m.y);ctx.lineTo(canvas.width,m.y);ctx.stroke();ctx.globalAlpha=0.9;ctx.lineWidth=2;ctx.stroke();ctx.restore();}
 ctx.fillStyle=m.color;ctx.shadowColor=m.color;ctx.shadowBlur=10;
@@ -2598,9 +2647,11 @@ const mapLevels=[
 {id:26,name:"CLOUD MASTER",tag:"",requires:25,slot:26,rowY:0.55,world:3},
 {id:27,name:"RAIN MAKER",tag:"WINDSTORM|3× HEALTH",requires:26,slot:27,rowY:0.55,world:3},
 {id:28,name:"RAIN MAKER",tag:"3×",requires:27,slot:28,rowY:0.55,world:3},
-{id:29,name:"RAIN MAKER & CLOUD MASTER",tag:"TAG TEAM|RAINING",requires:28,slot:29,rowY:0.55,world:3,raining:true}
+{id:29,name:"RAIN MAKER & CLOUD MASTER",tag:"TAG TEAM|RAINING",requires:28,slot:29,rowY:0.55,world:3,raining:true},
+{id:30,name:"RAIN MAKER & CLOUD MASTER",tag:"2\u00d7|TAG TEAM|2\u00d7 HEALTH|RAINING",requires:29,slot:30,rowY:0.55,world:3,raining:true},
+{id:31,name:"THE STORM",tag:"WINDSTORM",requires:30,slot:31,rowY:0.55,world:3}
 ];
-const REWARD_OWNER_LEVEL_IDS=[-3,0,6,12,15,20,25];
+const REWARD_OWNER_LEVEL_IDS=[-3,0,6,12,15,20,25,30];
 const MAP_SAVE_KEY="bossRushMapCleared_v1";
 function loadMapSave(){try{const raw=localStorage.getItem(MAP_SAVE_KEY);if(!raw) return {};const obj=JSON.parse(raw);return (obj&&typeof obj==="object")?obj:{};}catch(e){return {};}}
 function saveMapSave(obj){try{localStorage.setItem(MAP_SAVE_KEY,JSON.stringify(obj));}catch(e){}}
@@ -2620,17 +2671,95 @@ savePermanentUpgrade(null);
 }
 sanitizePermanentUpgrades();
 function sizeMapCanvas(){const w=mapTrack.clientWidth,h=mapTrack.clientHeight;mapCanvas.width=Math.max(1,w);mapCanvas.height=Math.max(1,h);drawMapBackground();}
+
+// ---- Christmas boss map theme: snowy plains, frozen caves, wintry sky (only draws what is on screen) ----
+function xmHash(n){const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+function drawChristmasMapGround(g,w,h,world0End,world1End,skyStart){
+  const sc=document.getElementById("mapScroll");
+  const vx0=(sc?sc.scrollLeft:0)-160, vx1=vx0+(sc?sc.clientWidth:window.innerWidth)+320;
+  const t=performance.now()/1000;
+  const cavesStart=LEFT_OFFSET+SCROLL_PADDING_PX+17*SCROLL_SLOT_PX; // where the WORLD 2 caves begin on the map
+  const gx0=Math.max(world0End,0), gx1=Math.min(w,cavesStart);
+  if(gx1>gx0){
+    const snow=g.createLinearGradient(0,0,0,h);snow.addColorStop(0,"#9cc0de");snow.addColorStop(.6,"#7ea6c9");snow.addColorStop(1,"#5f89b0");
+    g.fillStyle=snow;g.fillRect(gx0,0,gx1-gx0,h);
+    const a=Math.max(gx0,vx0), b=Math.min(gx1,vx1);
+    if(b>a){
+      g.save();g.beginPath();g.rect(gx0,0,gx1-gx0,h);g.clip();
+      // snow dunes top and bottom
+      g.fillStyle="rgba(240,248,255,.78)";
+      for(let x=Math.floor(a/170)*170;x<b+170;x+=170){const i=Math.floor(x/170);
+        g.beginPath();g.ellipse(x+40,h+6,120+xmHash(i)*60,34+xmHash(i+9)*22,0,0,Math.PI*2);g.fill();
+        g.beginPath();g.ellipse(x+95,-8,110+xmHash(i+4)*55,22+xmHash(i+2)*16,0,0,Math.PI*2);g.fill();}
+      // pine trees
+      for(let x=Math.floor(a/120)*120;x<b+120;x+=120){const i=Math.floor(x/120);
+        const tx=x+xmHash(i)*90,top=xmHash(i+31)>.5;const sz=.8+xmHash(i+5)*.9;
+        const by=top?(h*.16+xmHash(i+7)*h*.05):(h*.93-xmHash(i+8)*h*.04);
+        g.save();g.translate(tx,by);g.scale(sz,sz);
+        g.fillStyle="#5a3a22";g.fillRect(-5,-4,10,16);
+        g.fillStyle="#17703a";g.beginPath();g.moveTo(0,-74);g.lineTo(30,-34);g.lineTo(-30,-34);g.fill();
+        g.fillStyle="#1d8a47";g.beginPath();g.moveTo(0,-52);g.lineTo(38,-2);g.lineTo(-38,-2);g.fill();
+        g.fillStyle="#f4faff";g.beginPath();g.moveTo(0,-74);g.lineTo(12,-58);g.lineTo(-12,-58);g.fill();
+        g.beginPath();g.moveTo(-14,-28);g.quadraticCurveTo(0,-20,14,-28);g.lineTo(18,-34);g.lineTo(-18,-34);g.fill();
+        const col=["#ff3b3b","#ffd23b","#3b9bff","#ff7bd5"][i%4];g.fillStyle=col;
+        for(const [ox,oy] of [[-12,-16],[12,-12],[2,-38]]){g.beginPath();g.arc(ox,oy,3,0,7);g.fill();}
+        g.restore();}
+      // snowmen and gifts on the bottom edge
+      for(let x=Math.floor(a/520)*520;x<b+520;x+=520){const i=Math.floor(x/520);
+        const gx=x+200+xmHash(i+3)*140,gy=h-16;
+        const gc=[["#d62839","#ffd23b"],["#2f7bd6","#ffffff"],["#2aa857","#ff3b3b"]][i%3];
+        g.fillStyle=gc[0];g.fillRect(gx,gy-22,30,22);g.fillStyle=gc[1];g.fillRect(gx+13,gy-22,5,22);g.fillRect(gx,gy-13,30,4);
+        if(i%2===0){const sx=gx+90;g.fillStyle="#fff";g.beginPath();g.arc(sx,gy-8,16,0,7);g.arc(sx,gy-34,12,0,7);g.arc(sx,gy-54,9,0,7);g.fill();
+          g.fillStyle="#222";g.beginPath();g.arc(sx-3,gy-56,1.4,0,7);g.arc(sx+3,gy-56,1.4,0,7);g.fill();
+          g.fillStyle="#ff8a1c";g.beginPath();g.moveTo(sx,gy-54);g.lineTo(sx+9,gy-52);g.lineTo(sx,gy-51);g.fill();
+          g.fillStyle="#d62839";g.fillRect(sx-9,gy-46,18,4);}
+      }
+      g.restore();
+    }
+  }
+  // frozen caves: ice gradient + icicles + crystals
+  const cx0=Math.max(cavesStart,0), cx1=Math.min(w,skyStart);
+  if(cx1>cx0){
+    const ice=g.createLinearGradient(0,0,0,h);ice.addColorStop(0,"#6f9cc0");ice.addColorStop(.55,"#37587a");ice.addColorStop(1,"#1d3550");
+    g.fillStyle=ice;g.fillRect(cx0,0,cx1-cx0,h);
+    const a=Math.max(cx0,vx0), b=Math.min(cx1,vx1);
+    if(b>a){
+      g.save();g.beginPath();g.rect(cx0,0,cx1-cx0,h);g.clip();
+      for(let x=Math.floor(a/46)*46;x<b+46;x+=46){const i=Math.floor(x/46);
+        const len=22+xmHash(i)*58;g.fillStyle="rgba(215,240,255,.82)";
+        g.beginPath();g.moveTo(x,0);g.lineTo(x+24,0);g.lineTo(x+12,len);g.fill();
+        if(xmHash(i+50)>.55){const l2=14+xmHash(i+60)*38;g.fillStyle="rgba(190,230,255,.7)";g.beginPath();g.moveTo(x+h*0,h);g.lineTo(x+22,h);g.lineTo(x+11,h-l2);g.fill();}}
+      for(let x=Math.floor(a/260)*260;x<b+260;x+=260){const i=Math.floor(x/260);
+        const px=x+60+xmHash(i+77)*140,py=h*.2+xmHash(i+88)*h*.6,tw=.5+.5*Math.sin(t*2+i);
+        g.fillStyle="rgba(255,255,255,"+(.35+.45*tw)+")";g.beginPath();g.moveTo(px,py-7);g.lineTo(px+2,py-2);g.lineTo(px+7,py);g.lineTo(px+2,py+2);g.lineTo(px,py+7);g.lineTo(px-2,py+2);g.lineTo(px-7,py);g.lineTo(px-2,py-2);g.fill();}
+      g.restore();
+    }
+  }
+  // string of twinkling lights across the whole map
+  const la=Math.max(world0End,vx0), lb=Math.min(w,vx1);
+  if(lb>la){
+    const cols=["#ff3b3b","#3bd16f","#ffd23b","#3b9bff","#ff7bd5"];
+    g.save();g.strokeStyle="rgba(20,20,20,.85)";g.lineWidth=2;g.beginPath();
+    for(let x=Math.floor(la/38)*38;x<=lb+38;x+=38){const y=7+Math.abs(Math.sin(x/38*.9))*7;if(x===Math.floor(la/38)*38)g.moveTo(x,y);else g.lineTo(x,y);}
+    g.stroke();
+    for(let x=Math.floor(la/38)*38;x<=lb+38;x+=38){const i=Math.floor(x/38),y=7+Math.abs(Math.sin(i*.9))*7+7;
+      const on=.45+.55*(.5+.5*Math.sin(t*3+i*1.3));g.globalAlpha=on;g.fillStyle=cols[i%5];g.globalAlpha=on*.25;g.beginPath();g.ellipse(x,y,8,10,0,0,Math.PI*2);g.fill();g.globalAlpha=on;
+      g.beginPath();g.ellipse(x,y,4,6,0,0,Math.PI*2);g.fill();}
+    g.restore();
+  }
+}
 function drawMapBackground(){
 const w=mapCanvas.width,h=mapCanvas.height,g=mapCanvas.getContext("2d");
 const world0End=LEFT_OFFSET+SCROLL_PADDING_PX+6*SCROLL_SLOT_PX;
 const world1End=LEFT_OFFSET+SCROLL_PADDING_PX+(ABYSS_SLOTS+20.5)*SCROLL_SLOT_PX;
 const skyStart=LEFT_OFFSET+SCROLL_PADDING_PX+(ABYSS_SLOTS+26)*SCROLL_SLOT_PX;
-const skyGrad=g.createLinearGradient(0,0,0,h);skyGrad.addColorStop(0,"#1689dc");skyGrad.addColorStop(.55,"#269fe9");skyGrad.addColorStop(1,"#73caff");
+const skyGrad=g.createLinearGradient(0,0,0,h);if(CHRISTMAS_ACTIVE){skyGrad.addColorStop(0,"#16355f");skyGrad.addColorStop(.55,"#3d6fa8");skyGrad.addColorStop(1,"#a9d3f2");}else{skyGrad.addColorStop(0,"#1689dc");skyGrad.addColorStop(.55,"#269fe9");skyGrad.addColorStop(1,"#73caff");}
 const grass=g.createLinearGradient(0,0,0,h);grass.addColorStop(0,"#236b2a");grass.addColorStop(1,"#174c20");
  g.fillStyle=grass;g.fillRect(0,0,w,h);
  g.fillStyle="#000000";g.fillRect(0,0,Math.min(w,world0End),h);
  const caveGrad=g.createLinearGradient(0,0,0,h);caveGrad.addColorStop(0,"#666666");caveGrad.addColorStop(.55,"#3d3d3d");caveGrad.addColorStop(1,"#252525");
  g.fillStyle=caveGrad;g.fillRect(Math.min(w,world1End),0,Math.max(0,Math.min(w,skyStart)-world1End),h);
+ if(CHRISTMAS_ACTIVE) drawChristmasMapGround(g,w,h,world0End,world1End,skyStart);
  if(w>skyStart){
   g.fillStyle=skyGrad;g.fillRect(skyStart,0,w-skyStart,h);
   g.save();g.textAlign="left";g.fillStyle="rgba(255,255,255,.98)";g.font="bold 30px Courier New";g.textAlign="center";g.fillText("WORLD 3",skyStart+SCROLL_SLOT_PX/2,43);g.font="bold 23px Courier New";g.fillText("THE SKY",skyStart+SCROLL_SLOT_PX/2,73);g.restore();
@@ -2648,7 +2777,7 @@ const grass=g.createLinearGradient(0,0,0,h);grass.addColorStop(0,"#236b2a");gras
 let mapSkyAnimationRunning=false;
 function animateMapSky(){
  if(mapSkyAnimationRunning)return;mapSkyAnimationRunning=true;
- const tick=()=>{if(bossMap.style.display!=="flex"){mapSkyAnimationRunning=false;return;}drawMapBackground();requestAnimationFrame(tick);};
+ let lastMapDraw=0;const tick=(now)=>{if(bossMap.style.display!=="flex"){mapSkyAnimationRunning=false;return;}if(!now||now-lastMapDraw>=33){lastMapDraw=now||0;drawMapBackground();}requestAnimationFrame(tick);};
  requestAnimationFrame(tick);
 }
 window.addEventListener("resize",()=>{if(bossMap.style.display==="flex"){sizeMapCanvas();renderMapNodes();}});
@@ -2959,9 +3088,46 @@ else if(level.id===29){
   if(mapSniperBosses[1]){mapSniperBosses[1].x=570;mapSniperBosses[1].y=140;}
   currentBossIndex=-1;minions=[];
 }
+else if(level.id===30){
+  rainingTimer=0;
+  const rainIndex30=bosses.findIndex(b=>b.name==="RAIN MAKER");sandboxBossSelect.value=String(rainIndex30);currentBossIndex=rainIndex30;spawnSandboxBoss();
+  const rain30=mapSniperBosses[0];
+  if(rain30){rain30.x=450;rain30.y=175;}
+  const makeCloudMaster30=(cx,phase)=>({name:"CLOUD MASTER",hp:4000,maxHp:4000,color:"#bdeeff",size:128,speed:0.8,x:cx,y:150,timer:0,__bulletScale:{size:2},update:function(){
+    const t=this.timer+phase;
+    this.x=cx+Math.sin(t*0.012)*110;this.y=155+Math.sin(t*0.019)*34;
+    if(this.timer%105===0){const a=getAngleToPlayer(this);for(let j=-2;j<=2;j++){const ang=a+j*0.22;fireUniqueBullet(this.x,this.y,ang,3.2,"#f2fbff",15,8,"cloudPuff",{life:230,cloud:true});}}
+    if(this.timer%175===0){const gap=Math.floor(Math.random()*9);for(let j=0;j<9;j++){if(j===gap)continue;fireUniqueBullet(j*100+50,-15,Math.PI/2,2.5,"#d7f4ff",24,9,"cloudBank",{life:300,cloud:true});}}
+    if(this.timer%230===0){for(let j=-1;j<=1;j++){const a=getAngleToPlayer(this)+j*0.48;fireUniqueBullet(this.x,this.y,a,1.8,"#8fdcff",28,14,"stormCloud",{life:320,cloud:true});}}
+  }});
+  mapSniperBosses.push(makeCloudMaster30(200,0),makeCloudMaster30(700,260));
+  currentBossIndex=-1;minions=[];
+}
+else if(level.id===31){
+  rainingTimer=0;
+  const theStorm={name:"THE STORM",hp:10000,maxHp:10000,color:"#2a303c",barColor:"#9aa8c4",size:170,speed:0.6,x:450,y:200,timer:0,update:function(){
+    const t=this.timer;
+    this.x=450+Math.sin(t*0.008)*190;this.y=205+Math.sin(t*0.013)*28;
+    // Storm cloud attack 1: aimed volley of dark clouds
+    if(t%100===0){const a=getAngleToPlayer(this);for(let j=-3;j<=3;j++){fireUniqueBullet(this.x,this.y,a+j*0.17,3.4,"#4a5262",18,8,"cloudPuff",{life:240,cloud:true});}}
+    // Storm cloud attack 2: wall of dark clouds falling from the sky with two gaps
+    if(t%180===60){const g1=Math.floor(Math.random()*9);let g2=Math.floor(Math.random()*9);if(g2===g1)g2=(g1+4)%9;for(let j=0;j<9;j++){if(j===g1||j===g2)continue;fireUniqueBullet(j*100+50,-20,Math.PI/2,2.8,"#394050",28,10,"cloudBank",{life:320,cloud:true});}}
+    // Storm cloud attack 3: expanding ring of heavy storm clouds
+    if(t%240===120){const off=Math.random()*Math.PI;for(let j=0;j<16;j++){fireUniqueBullet(this.x,this.y,off+j*Math.PI/8,2.2,"#5a6478",24,10,"stormCloud",{life:340,cloud:true});}}
+    // BIG STORM attack: giant storm cloud plus lightning bolts across the sky
+    if(t%640===320){
+      const a=getAngleToPlayer(this);
+      fireUniqueBullet(this.x,this.y,a,1.5,"#1c212b",96,25,"stormCloud",{life:460,cloud:true});
+      for(let j=0;j<9;j++){fireUniqueBullet(50+j*100,-10,Math.PI/2,5.4,"#fff27a",7,10,"thunder",{life:170});}
+    }
+    if(t%640===400){for(let j=0;j<9;j++){fireUniqueBullet(100*j,-10,Math.PI/2,5.4,"#fff27a",7,10,"thunder",{life:170});}}
+  }};
+  mapSniperBosses.push(theStorm);
+  currentBossIndex=-1;minions=[];startWindstormSound();
+}
 sandboxBosses=savedSandboxBosses;
 uiBoss.textContent="MAP LEVEL: "+level.id;uiName.textContent=level.name;
-if(level.id===26||level.id===27||level.id===28||level.id===29) startSkyMusic(); else if(level.id<=0) startAbyssMusic(); else if(level.id>=11) startCavesMusic(); else startGrassyMusic();
+if(level.id===26||level.id===27||level.id===28||level.id===29||level.id===30||level.id===31) startSkyMusic(); else if(level.id<=0) startAbyssMusic(); else if(level.id>=11) startCavesMusic(); else startGrassyMusic();
 gameActive=true;updateUI();
 }
 function showLevelComplete(){
@@ -3066,7 +3232,7 @@ function unlockAndPlayMusic(){
 if(!ensureAudio()) return;
 const begin=()=>{
 try{const now=audioCtx.currentTime;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="square";o.frequency.setValueAtTime(440,now);g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(.035,now+.005);g.gain.exponentialRampToValueAtTime(.0001,now+.055);o.connect(g);g.connect(audioCtx.destination);o.start(now);o.stop(now+.06);}catch(e){}
-startMusic(desiredMusicTheme||longMenuMusic,desiredMusicKey||"menu");
+if(desiredMusicTheme)startMusic(desiredMusicTheme,desiredMusicKey||"menu");else startMenuMusic();
 };
 if(audioCtx.state==="running") begin();else audioCtx.resume().then(begin).catch(()=>{});
 }
@@ -3386,6 +3552,110 @@ function gameLoop(){
  requestAnimationFrame(gameLoop);
 }
 gameLoop();
+(function initChristmasEvent(){
+  if(!CHRISTMAS_ACTIVE) return;
+  document.body.classList.add("xmasOn");
+  // ---- festive arena look for Start Game + No Upgrades Mode (matches their shared Christmas song) ----
+  const _baseDraw=draw;
+  let xmArena=null;
+  function xmBuildArena(cw,ch){
+    const c=document.createElement("canvas");c.width=cw;c.height=ch;const g=c.getContext("2d");
+    const glow=g.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*.35,cw/2,ch/2,Math.max(cw,ch)*.78);
+    glow.addColorStop(0,"rgba(0,0,0,0)");glow.addColorStop(1,"rgba(200,30,40,.16)");
+    g.fillStyle=glow;g.fillRect(0,0,cw,ch);
+    g.fillStyle="rgba(235,245,255,.55)";
+    for(let x=0;x<cw+60;x+=60){g.beginPath();g.ellipse(x+((x/60)%2)*10,ch+2,48,9,0,0,Math.PI*2);g.fill();}
+    g.strokeStyle="rgba(15,60,25,.9)";g.lineWidth=3;g.beginPath();
+    for(let x=0;x<=cw;x+=30){const y=3+Math.abs(Math.sin(x/30*.8))*6;if(x===0)g.moveTo(x,y);else g.lineTo(x,y);}
+    g.stroke();
+    return c;
+  }
+  draw=function(){
+    _baseDraw.apply(this,arguments);
+    try{
+      if(!gameActive||endlessMode||mapMode||sandboxMode||nightmareRush||enemyMadness||twoPlayerMode) return;
+      const cw=canvas.width,ch=canvas.height,t=performance.now()/1000,cols=["#ff3b3b","#3bd16f","#ffd23b","#3b9bff","#ff7bd5"];
+      if(!xmArena||xmArena.width!==cw||xmArena.height!==ch) xmArena=xmBuildArena(cw,ch);
+      ctx.drawImage(xmArena,0,0);
+      ctx.save();
+      for(let x=0;x<=cw;x+=30){const i=x/30,y=3+Math.abs(Math.sin(i*.8))*6+5;
+        const a=.5+.5*(.5+.5*Math.sin(t*3+i));ctx.fillStyle=cols[i%5];
+        ctx.globalAlpha=a*.25;ctx.beginPath();ctx.ellipse(x,y,6.5,8.5,0,0,Math.PI*2);ctx.fill();
+        ctx.globalAlpha=a;ctx.beginPath();ctx.ellipse(x,y,3,4.5,0,0,Math.PI*2);ctx.fill();}
+      ctx.restore();
+    }catch(e){}
+  };
+  // ---- falling snow across the whole game ----
+  const sc=document.createElement("canvas");sc.id="snowCanvas";document.body.appendChild(sc);
+  const sx=sc.getContext("2d");let W=0,H=0;
+  function sizeSnow(){W=sc.width=window.innerWidth;H=sc.height=window.innerHeight;}
+  sizeSnow();window.addEventListener("resize",sizeSnow);
+  const flakes=[];
+  for(let i=0;i<90;i++)flakes.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.8,vy:.5+Math.random()*1.4,ph:Math.random()*Math.PI*2,sw:.4+Math.random()*.9});
+  function snowLoop(){
+    sx.clearRect(0,0,W,H);
+    sx.fillStyle="#fff";
+    for(const f of flakes){
+      f.ph+=.015;f.y+=f.vy;f.x+=Math.sin(f.ph)*f.sw+.15;
+      if(f.y>H+6){f.y=-6;f.x=Math.random()*W;}
+      if(f.x>W+6)f.x=-6;else if(f.x<-6)f.x=W+6;
+      sx.globalAlpha=.55+f.r/7;
+      sx.beginPath();sx.arc(f.x,f.y,f.r,0,Math.PI*2);sx.fill();
+    }
+    sx.globalAlpha=1;
+    requestAnimationFrame(snowLoop);
+  }
+  snowLoop();
+  // ---- main menu decorations ----
+  const layer=document.getElementById("christmasDecor");
+  if(!layer) return;
+  const colors=["#ff3b3b","#3bd16f","#ffd23b","#3b9bff","#ff7bd5","#ffffff"];
+  // string of lights
+  const wire=document.createElement("div");wire.className="xmWire";
+  const nB=Math.ceil(window.innerWidth/46)+1;
+  for(let i=0;i<nB;i++){
+    const b=document.createElement("div");b.className="xmBulb";
+    const c=colors[i%5];
+    b.style.left=(i*46+8)+"px";b.style.top=(12+Math.abs(Math.sin(i*.9))*8)+"px";
+    b.style.background=c;b.style.boxShadow="0 0 12px "+c;
+    b.style.animationDelay=(-(i%5)*.32)+"s";
+    wire.appendChild(b);
+  }
+  layer.appendChild(wire);
+  const ornSvg=c=>'<svg viewBox="0 0 40 60" xmlns="http://www.w3.org/2000/svg"><line x1="20" y1="0" x2="20" y2="10" stroke="#ccc" stroke-width="1.5"/><rect x="16" y="9" width="8" height="6" rx="1" fill="#d9b44a"/><circle cx="20" cy="36" r="19" fill="'+c+'"/><ellipse cx="13" cy="28" rx="5" ry="8" fill="rgba(255,255,255,.35)"/><path d="M3 36 Q20 46 37 36" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"/></svg>';
+  const ornCount=Math.max(4,Math.floor(window.innerWidth/190));
+  for(let i=0;i<ornCount;i++){
+    const o=document.createElement("div");o.className="xmOrn";
+    const sz=34+Math.random()*16;
+    o.style.width=sz+"px";o.style.height=(sz*1.5)+"px";
+    o.style.left=((i+.5)/ornCount*96+Math.random()*3)+"vw";o.style.top="26px";
+    o.style.animationDuration=(2.4+Math.random()*1.8)+"s";o.style.animationDelay=(-Math.random()*3)+"s";
+    o.innerHTML=ornSvg(colors[(i*2+1)%colors.length]);
+    layer.appendChild(o);
+  }
+  const treeSvg='<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg"><rect x="43" y="116" width="14" height="22" fill="#6b4226"/><polygon points="50,28 88,70 12,70" fill="#1d7a3a"/><polygon points="50,46 94,100 6,100" fill="#22934a"/><polygon points="50,68 98,122 2,122" fill="#2aa857"/><path d="M12 70 Q50 82 88 70 L84 66 Q50 76 16 66Z" fill="#f4faff"/><path d="M6 100 Q50 114 94 100 L90 96 Q50 108 10 96Z" fill="#f4faff"/><path d="M2 122 Q50 136 98 122 L94 118 Q50 130 6 118Z" fill="#f4faff"/><polygon class="xmTwinkle" points="50,6 55,20 70,20 58,29 63,44 50,35 37,44 42,29 30,20 45,20" fill="#ffd93b"/><circle cx="34" cy="60" r="4" fill="#ff3b3b"/><circle cx="66" cy="84" r="4.5" fill="#ffd23b"/><circle cx="30" cy="96" r="4.5" fill="#3b9bff"/><circle cx="70" cy="110" r="4" fill="#ff7bd5"/><circle cx="46" cy="108" r="4" fill="#ff3b3b"/><circle cx="52" cy="76" r="4" fill="#3b9bff"/></svg>';
+  const giftSvg=(a,b)=>'<svg viewBox="0 0 60 56" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="22" width="52" height="32" rx="3" fill="'+a+'"/><rect x="26" y="22" width="8" height="32" fill="'+b+'"/><rect x="2" y="14" width="56" height="12" rx="3" fill="'+a+'"/><rect x="26" y="14" width="8" height="12" fill="'+b+'"/><path d="M30 14 Q16 -2 14 10 Q16 16 30 14Z" fill="'+b+'"/><path d="M30 14 Q44 -2 46 10 Q44 16 30 14Z" fill="'+b+'"/></svg>';
+  const caneSvg='<svg viewBox="0 0 40 100" xmlns="http://www.w3.org/2000/svg"><path d="M10 100 L10 28 Q10 8 24 8 Q36 8 36 22" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M10 100 L10 28 Q10 8 24 8 Q36 8 36 22" fill="none" stroke="#e8212b" stroke-width="10" stroke-linecap="round" stroke-dasharray="9 9"/></svg>';
+  const hollySvg='<svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg"><path d="M30 24 Q18 2 4 12 Q10 28 30 24Z" fill="#1f8f3e"/><path d="M30 24 Q42 2 56 12 Q50 28 30 24Z" fill="#26a84a"/><circle cx="26" cy="27" r="6" fill="#e8212b"/><circle cx="35" cy="28" r="6" fill="#e8212b"/><circle cx="30" cy="22" r="5.5" fill="#ff3b3b"/></svg>';
+  function deco(svg,w,h,left,bottom,cls){
+    const d=document.createElement("div");d.className="xmDeco"+(cls?" "+cls:"");
+    d.style.width=w+"px";d.style.height=h+"px";
+    if(left!==null)d.style.left=left;
+    d.style.bottom=bottom;d.innerHTML=svg;layer.appendChild(d);return d;
+  }
+  deco(treeSvg,150,210,"1.5vw","0");
+  const t2=deco(treeSvg,120,168,"auto","0");t2.style.right="2vw";
+  const t3=deco(treeSvg,90,126,"auto","0");t3.style.right="11vw";
+  deco(treeSvg,90,126,"11vw","0");
+  deco(giftSvg("#d62839","#ffd23b"),56,52,"9vw","0");
+  deco(giftSvg("#2f7bd6","#ffffff"),46,43,"15vw","0");
+  const g3=deco(giftSvg("#2aa857","#ff3b3b"),52,48,"auto","0");g3.style.right="7vw";
+  const g4=deco(giftSvg("#a24bd6","#ffd23b"),44,41,"auto","0");g4.style.right="17vw";
+  deco(caneSvg,34,86,"0.5vw","210px");
+  const c2=deco(caneSvg,34,86,"auto","170px");c2.style.right="0.5vw";c2.style.transform="scaleX(-1)";
+  deco(hollySvg,70,46,"20vw","0");
+  const h2=deco(hollySvg,70,46,"auto","0");h2.style.right="22vw";
+})();
 (function initHalloweenPumpkins(){
   if(!HALLOWEEN_ACTIVE) return;
   const layer=document.getElementById("halloweenPumpkins");
@@ -3419,4 +3689,4 @@ window.addEventListener("resize",repairMobileLayer);
 })();
 </script>
 </body>
-</html>
+ </html>
