@@ -978,7 +978,7 @@ function applyPlayerDamage(amount){
   const beforeShield = player.shield;
   if(player.shield>0) player.shield--;
   else player.hp -= amount;
-  if(player.hp < beforeHp || player.shield < beforeShield) markPlayerDamaged();
+  if(player.hp < beforeHp) markPlayerDamaged(); // energy shield absorbs don't count as damage for Dedication
 }
 function playAchievementSound(){
   if(!audioCtx){if(!ensureAudio()) return;}
