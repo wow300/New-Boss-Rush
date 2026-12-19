@@ -1497,12 +1497,12 @@ if(this.timer%240===121) activateTimeEffect("slow");
 }},
 {name:"THE APOCALYPSE",hp:4200,color:"#ff0055",size:110,update:function(){ newBossAttack(this,39); }},
 {name:"PULSAR CORE",hp:380,color:"#aa44ff",size:135,update:pulsarCoreUpdate},
-{name:"DROWNED",hp:1400,color:"#1a3a5c",size:88,update:function(){
+{name:"DROWNED",hp:900,color:"#1a3a5c",size:88,update:function(){
 if(this.timer%80===0){for(let i=0;i<6;i++) fireUniqueBullet(this.x,this.y,i*Math.PI/3+this.timer*.02,5.2,this.color,8,11,'homing',{life:200});}
 if(this.timer%150===40){for(let i=0;i<14;i++) fireUniqueBullet(this.x,this.y,i*Math.PI/7+this.timer*.01,4.6,this.color,7,10,'bubble',{life:220});}
 if(this.timer%200===100){const dx=player.x-this.x,dy=player.y-this.y,d=Math.hypot(dx,dy)||1;for(let i=0;i<12;i++) fireUniqueBullet(this.x+Math.cos(i*Math.PI/6)*90,this.y+Math.sin(i*Math.PI/6)*90,Math.atan2(-dy,-dx),5.8,this.color,8,12,'drown',{life:200});}
 }},
-{name:"HOLLOW",hp:1600,color:"#0a0a0a",size:95,update:function(){
+{name:"HOLLOW",hp:1000,color:"#1c1c1c",size:95,update:function(){
 if(this.timer%70===0) for(let i=0;i<10;i++) fireUniqueBullet(this.x,this.y,i*Math.PI/5,5.4,this.color,7,11,'split',{life:200});
 if(this.timer%130===30) for(let i=0;i<12;i++) fireUniqueBullet(this.x+Math.cos(i*Math.PI/6)*220,this.y+Math.sin(i*Math.PI/6)*220,i*Math.PI/6+Math.PI,4.8,this.color,8,11,'reverse',{life:230});
 if(this.timer%190===95) for(let i=0;i<16;i++){const ang=i*Math.PI/8+this.timer*.05;fireUniqueBullet(this.x+Math.cos(ang)*280,this.y+Math.sin(ang)*280,ang+Math.PI,5.6,this.color,6,10,'spiral',{turn:.02,life:240});}
@@ -1677,7 +1677,7 @@ const minionTypes=[
 {name:"CLOCKBREAKER",kind:"newDrone",variant:13,color:"#bbffff",size:20,hp:46,speed:1.5},
 {name:"DOOM SIGNAL",kind:"newDrone",variant:14,color:"#ff0055",size:22,hp:65,speed:2.2},
 {name:"DROWNLING",kind:"nightmareDrone",variant:0,color:"#1a3a5c",size:19,hp:55,speed:1.6},
-{name:"HOLLOWLING",kind:"nightmareDrone",variant:1,color:"#0a0a0a",size:20,hp:60,speed:1.7},
+{name:"HOLLOWLING",kind:"nightmareDrone",variant:1,color:"#1c1c1c",size:20,hp:60,speed:1.7},
 {name:"MIRRORLING",kind:"nightmareDrone",variant:2,color:"#c0c0ff",size:19,hp:60,speed:1.8},
 {name:"SIRENLING",kind:"nightmareDrone",variant:3,color:"#7fffd4",size:20,hp:65,speed:1.7},
 {name:"WATCHLING",kind:"nightmareDrone",variant:4,color:"#ff2a2a",size:20,hp:68,speed:1.9},
@@ -2547,7 +2547,14 @@ if(m.hp<m.maxHp){ctx.fillStyle="#222";ctx.fillRect(m.x-m.size/2,m.y-m.size/2-7,m
 });
 bullets.forEach(b=>{ctx.fillStyle="#fff";ctx.shadowColor="#fff";ctx.shadowBlur=5;ctx.fillRect(b.x-2,b.y-2,5,5);});
 drawBossHazards();
-enemyBullets.forEach(b=>{if(b.cloud||b.kind==="cloudPuff"||b.kind==="cloudBank"||b.kind==="stormCloud"){ctx.save();ctx.translate(b.x,b.y);ctx.fillStyle=b.color||"#eafaff";ctx.shadowColor="#bceeff";ctx.shadowBlur=9;const r=Math.max(7,(b.size||16)*.58);ctx.beginPath();ctx.arc(-r*.55,r*.08,r*.58,0,Math.PI*2);ctx.arc(0,-r*.22,r*.72,0,Math.PI*2);ctx.arc(r*.58,r*.08,r*.55,0,Math.PI*2);ctx.fill();ctx.restore();return;}
+enemyBullets.forEach(b=>{
+// glow trail only for Cloud Master (cloud bullets) and The Storm (windy bullets); other bosses unchanged
+if(b.cloud||b.windy||b.kind==="cloudPuff"||b.kind==="cloudBank"||b.kind==="stormCloud"){
+const tr=b.__trail||(b.__trail=[]);tr.push(b.x,b.y);if(tr.length>16)tr.splice(0,2);
+const n=tr.length/2-1;ctx.save();ctx.fillStyle=b.color||"#eafaff";ctx.shadowColor=b.windy?(b.color||"#bceeff"):"#bceeff";ctx.shadowBlur=14;
+for(let i=0;i<n;i++){const f=(i+1)/(n+1);ctx.globalAlpha=f*.45;ctx.beginPath();ctx.arc(tr[i*2],tr[i*2+1],Math.max(1,(b.size||8)*(.3+.6*f)*(b.cloud||b.kind==="cloudPuff"||b.kind==="cloudBank"||b.kind==="stormCloud"?.6:1)),0,Math.PI*2);ctx.fill();}
+ctx.restore();}
+if(b.cloud||b.kind==="cloudPuff"||b.kind==="cloudBank"||b.kind==="stormCloud"){ctx.save();ctx.translate(b.x,b.y);ctx.fillStyle=b.color||"#eafaff";ctx.shadowColor="#bceeff";ctx.shadowBlur=9;const r=Math.max(7,(b.size||16)*.58);ctx.beginPath();ctx.arc(-r*.55,r*.08,r*.58,0,Math.PI*2);ctx.arc(0,-r*.22,r*.72,0,Math.PI*2);ctx.arc(r*.58,r*.08,r*.55,0,Math.PI*2);ctx.fill();ctx.restore();return;}
 ctx.fillStyle=b.color;ctx.shadowColor=b.color;ctx.shadowBlur=8;
 if(b.kind && b.kind==='grassBlade'){
 ctx.beginPath();ctx.arc(b.x,b.y,b.size,0,Math.PI*2);ctx.fill();
